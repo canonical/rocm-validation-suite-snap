@@ -2,14 +2,11 @@ name: CI
 
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "0 0 * * 0"
+  pull_request:
   push:
     branches: [main]
-    paths: [".github/workflows/ci.yaml", ".github/testflinger/**", "snap/**"]
-  pull_request:
-    branches: ["**"]
-    paths: [".github/workflows/ci.yaml", ".github/testflinger/**", "snap/**"]
+  schedule:
+    - cron: "0 0 * * 0"
 
 permissions: {}
 
@@ -38,8 +35,8 @@ jobs:
           name: rvs-snap
           overwrite: true
   test:
-    name: Test
     needs: build
+    name: Test
     runs-on: ubuntu-latest
     strategy:
       matrix:
@@ -98,7 +95,7 @@ jobs:
           TESTFLINGER_CLIENT_ID: ${{ secrets.TESTFLINGER_CLIENT_ID }}
           TESTFLINGER_SECRET_KEY: ${{ secrets.TESTFLINGER_SECRET_KEY }}
   release:
-    if: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    if: ${{ github.ref == 'refs/heads/main' }}
     needs: [build, test]
     name: Release
     runs-on: ubuntu-latest
